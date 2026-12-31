@@ -5,8 +5,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        sans: ['Archivo', 'Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
+        display: ['Archivo', 'Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
+        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+        mono: ['"JetBrains Mono"', '"Cascadia Mono"', 'Consolas', 'monospace'],
       },
     },
   },

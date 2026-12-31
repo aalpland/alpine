@@ -1,12 +1,43 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Alpine Descent — TahaDev</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <meta
+      name="description"
+      content="Alpine Descent: üç kar fiziği, 25 seviye ve konfeti finaliyle TahaDev'den saf alp inişi. Tarayıcıda oyna ya da Windows ve Android için indir."
+    />
+    <meta name="theme-color" content="#060D15" />
+    <link rel="icon" type="image/png" href="/media/logo.png" />
+    <link
+      rel="preload"
+      href="/fonts/archivo-normal-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/archivo-normal-latin-ext.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script>
+      // Kayıtlı temayı ilk boyamadan önce uygula (flash önleme).
+      (function () {
+        try {
+          if (localStorage.getItem('alpine_theme') === 'light') {
+            document.documentElement.dataset.theme = 'light';
+          }
+          var savedLang = localStorage.getItem('alpine_lang');
+          if (savedLang === 'en' || savedLang === 'tr') {
+            document.documentElement.lang = savedLang;
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
