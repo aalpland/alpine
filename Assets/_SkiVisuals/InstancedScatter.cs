@@ -20,12 +20,44 @@ namespace AlpineSki
 
         public List<Batch> batches = new List<Batch>();
 
+        readonly Dictionary<Material, Material> _instancedCache = new Dictionary<Material, Material>();
+
+        void OnDisable()
+        {
+            foreach (var kvp in _instancedCache)
+            {
+                if (kvp.Value == null) continue;
+                if (Application.isPlaying) Destroy(kvp.Value);
+                else DestroyImmediate(kvp.Value);
+            }
+            _instancedCache.Clear();
+        }
+
+        Material GetInstancedMaterial(Material source)
+        {
+            if (source.enableInstancing) return source;
+            if (_instancedCache.TryGetValue(source, out var cached) && cached != null)
+            {
+                cached.enableInstancing = true;
+                return cached;
+            }
+            var clone = new Material(source)
+            {
+                name = source.name + " (Instanced)",
+                enableInstancing = true,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            _instancedCache[source] = clone;
+            return clone;
+        }
+
         void Update()
         {
             foreach (var b in batches)
             {
                 if (b.mesh == null || b.material == null || b.matrices == null || b.matrices.Length == 0) continue;
-                var rp = new RenderParams(b.material)
+                var mat = GetInstancedMaterial(b.material);
+                var rp = new RenderParams(mat)
                 {
                     worldBounds = b.bounds, // parça bazlı frustum culling
                     shadowCastingMode = ShadowCastingMode.On,

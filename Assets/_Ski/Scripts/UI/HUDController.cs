@@ -50,52 +50,55 @@ namespace AlpineSki
             BuildVideo(root);
 
             hud = Panel(root, "HUD", Color.clear);
-            speed = Text(hud.transform, new Vector2(1f, 0f), new Vector2(-50f, 50f), 80, TextAlignmentOptions.BottomRight);
-            slope = Text(hud.transform, new Vector2(0f, 0f), new Vector2(50f, 90f), 34, TextAlignmentOptions.BottomLeft);
-            distance = Text(hud.transform, new Vector2(0f, 0f), new Vector2(50f, 45f), 34, TextAlignmentOptions.BottomLeft);
-            timer = Text(hud.transform, new Vector2(0.5f, 1f), new Vector2(0f, -30f), 54, TextAlignmentOptions.Top);
-            score = Text(hud.transform, new Vector2(1f, 1f), new Vector2(-50f, -30f), 44, TextAlignmentOptions.TopRight);
-            combo = Text(hud.transform, new Vector2(1f, 1f), new Vector2(-50f, -90f), 32, TextAlignmentOptions.TopRight);
+            speed = Text(hud.transform, new Vector2(1f, 0f), new Vector2(-50f, 52f), 80, TextAlignmentOptions.BottomRight, 460f);
+            slope = Text(hud.transform, new Vector2(0f, 0f), new Vector2(50f, 98f), 32, TextAlignmentOptions.BottomLeft, 480f);
+            distance = Text(hud.transform, new Vector2(0f, 0f), new Vector2(50f, 48f), 32, TextAlignmentOptions.BottomLeft, 480f);
+            timer = Text(hud.transform, new Vector2(0.5f, 1f), new Vector2(0f, -30f), 54, TextAlignmentOptions.Top, 420f);
+            score = Text(hud.transform, new Vector2(1f, 1f), new Vector2(-50f, -30f), 44, TextAlignmentOptions.TopRight, 460f);
+            combo = Text(hud.transform, new Vector2(1f, 1f), new Vector2(-50f, -104f), 30, TextAlignmentOptions.TopRight, 520f);
             Box(hud.transform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(360f, 10f), new Color(0, 0, 0, 0.4f));
             balanceFill = Box(hud.transform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(360f, 10f), Color.white);
 
             menu = Panel(root, "Menu", new Color(0.02f, 0.05f, 0.1f, 0.35f));
-            Text(menu.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 220f), 110, TextAlignmentOptions.Center).text = "ALPINE DESCENT";
+            var menuTitle = Text(menu.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 220f), 110, TextAlignmentOptions.Center, 1400f);
+            menuTitle.text = "ALPINE DESCENT";
             startBtnText = ButtonLabel(menu.transform, "", 40f, game.StartRace);
             langBtnText = ButtonLabel(menu.transform, "", -50f, () => SetLanguageOpen(true));
             menuMusicBtnText = ButtonLabel(menu.transform, "", -140f, ToggleMusic);
             if (!Application.isMobilePlatform) quitBtnText = ButtonLabel(menu.transform, "", -230f, Application.Quit);
 
             pause = Panel(root, "Pause", new Color(0, 0, 0, 0.6f));
-            resumeBtnText = ButtonLabel(pause.transform, "", 120f, game.TogglePause);
-            restartBtnText = ButtonLabel(pause.transform, "", 30f, game.Restart);
-            pauseMusicBtnText = ButtonLabel(pause.transform, "", -60f, ToggleMusic);
-            pauseMainMenuBtnText = ButtonLabel(pause.transform, "", -150f, game.MainMenu);
+            resumeBtnText = ButtonLabel(pause.transform, "", 135f, game.TogglePause);
+            restartBtnText = ButtonLabel(pause.transform, "", 45f, game.Restart);
+            pauseMusicBtnText = ButtonLabel(pause.transform, "", -45f, ToggleMusic);
+            pauseMainMenuBtnText = ButtonLabel(pause.transform, "", -135f, game.MainMenu);
 
             finish = Panel(root, "Finish", new Color(0, 0, 0, 0.55f));
-            result = Text(finish.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 200f), 54, TextAlignmentOptions.Center);
-            retryBtnText = ButtonLabel(finish.transform, "", -20f, game.Restart);
-            nextButton = Button(finish.transform, "", -110f, game.NextLevel, out nextBtnText);
-            finishMainMenuBtnText = ButtonLabel(finish.transform, "", -200f, game.MainMenu);
+            result = Text(finish.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 210f), 46, TextAlignmentOptions.Center, 1100f);
+            result.rectTransform.sizeDelta = new Vector2(1100f, 290f);
+            result.textWrappingMode = TextWrappingModes.Normal;
+            retryBtnText = ButtonLabel(finish.transform, "", -30f, game.Restart);
+            nextButton = Button(finish.transform, "", -120f, game.NextLevel, out nextBtnText);
+            finishMainMenuBtnText = ButtonLabel(finish.transform, "", -210f, game.MainMenu);
 
             // Dil seçimi ekranı (ilk açılışta otomatik görünür, menüden tekrar açılabilir)
             languagePanel = Panel(root, "LanguageSelect", new Color(0.02f, 0.05f, 0.12f, 0.92f));
-            Text(languagePanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 240f), 64, TextAlignmentOptions.Center).text =
-                "DİL SEÇİN  /  SELECT LANGUAGE";
-            Button(languagePanel.transform, "TÜRKÇE", 90f, () => ChooseLanguage(AppLanguage.TR));
-            Button(languagePanel.transform, "ENGLISH", 0f, () => ChooseLanguage(AppLanguage.EN));
-            Button(languagePanel.transform, "DEUTSCH", -90f, () => ChooseLanguage(AppLanguage.DE));
-            Button(languagePanel.transform, "ESPAÑOL", -180f, () => ChooseLanguage(AppLanguage.ES));
+            var langTitle = Text(languagePanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 250f), 58, TextAlignmentOptions.Center, 1400f);
+            langTitle.text = "DİL SEÇİN  /  SELECT LANGUAGE";
+            Button(languagePanel.transform, "TÜRKÇE", 95f, () => ChooseLanguage(AppLanguage.TR));
+            Button(languagePanel.transform, "ENGLISH", 5f, () => ChooseLanguage(AppLanguage.EN));
+            Button(languagePanel.transform, "DEUTSCH", -85f, () => ChooseLanguage(AppLanguage.DE));
+            Button(languagePanel.transform, "ESPAÑOL", -175f, () => ChooseLanguage(AppLanguage.ES));
 
-            center = Text(root, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), 120, TextAlignmentOptions.Center);
+            center = Text(root, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), 120, TextAlignmentOptions.Center, 600f);
 
             mobile = forceMobileUI || Application.isMobilePlatform;
             if (mobile)
             {
-                // Alt köşeler düğmelere kalsın: hız ve bilgiler sol üste taşınır.
-                TopLeft(speed, -20f, TextAlignmentOptions.TopLeft);
-                TopLeft(slope, -130f, TextAlignmentOptions.TopLeft);
-                TopLeft(distance, -180f, TextAlignmentOptions.TopLeft);
+                // Alt köşeler düğmelere kalsın: hız ve bilgiler sol üste çakışmayacak aralıklarla taşınır.
+                TopLeft(speed, -24f, TextAlignmentOptions.TopLeft);
+                TopLeft(slope, -138f, TextAlignmentOptions.TopLeft);
+                TopLeft(distance, -188f, TextAlignmentOptions.TopLeft);
                 gameObject.AddComponent<MobileControls>().Init(game);
             }
 
@@ -260,16 +263,21 @@ namespace AlpineSki
             return image;
         }
 
-        static TextMeshProUGUI Text(Transform parent, Vector2 anchor, Vector2 pos, int size, TextAlignmentOptions align)
+        static TextMeshProUGUI Text(Transform parent, Vector2 anchor, Vector2 pos, int size, TextAlignmentOptions align, float width = 900f)
         {
             var go = new GameObject("Text", typeof(RectTransform));
             var rt = (RectTransform)go.transform;
             rt.SetParent(parent, false);
             rt.anchorMin = rt.anchorMax = rt.pivot = anchor;
             rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(900f, size * 1.4f);
+            rt.sizeDelta = new Vector2(width, size * 1.4f);
             var t = go.AddComponent<TextMeshProUGUI>();
             t.fontSize = size;
+            t.enableAutoSizing = true;
+            t.fontSizeMin = Mathf.Max(16f, size * 0.55f);
+            t.fontSizeMax = size;
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.overflowMode = TextOverflowModes.Ellipsis;
             t.alignment = align;
             t.raycastTarget = false;
             return t;
@@ -286,12 +294,27 @@ namespace AlpineSki
 
         static GameObject Button(Transform parent, string label, float y, UnityEngine.Events.UnityAction action, out TextMeshProUGUI text)
         {
-            var image = Box(parent, new Vector2(0.5f, 0.5f), new Vector2(0f, y), new Vector2(420f, 72f),
+            var image = Box(parent, new Vector2(0.5f, 0.5f), new Vector2(0f, y), new Vector2(460f, 72f),
                             new Color(0.08f, 0.2f, 0.35f, 0.9f));
             var button = image.gameObject.AddComponent<UnityEngine.UI.Button>();
             button.onClick.AddListener(action);
-            text = Text(image.transform, new Vector2(0.5f, 0.5f), Vector2.zero, 34, TextAlignmentOptions.Center);
+            var go = new GameObject("Label", typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(image.transform, false);
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(20f, 6f);
+            rt.offsetMax = new Vector2(-20f, -6f);
+            text = go.AddComponent<TextMeshProUGUI>();
             text.text = label;
+            text.fontSize = 34;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 18f;
+            text.fontSizeMax = 34f;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+            text.alignment = TextAlignmentOptions.Center;
+            text.raycastTarget = false;
             return image.gameObject;
         }
     }

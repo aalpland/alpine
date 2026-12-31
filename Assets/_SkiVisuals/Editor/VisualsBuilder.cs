@@ -59,6 +59,9 @@ namespace AlpineSki.EditorTools
             // 2) Rig
             var rig = root.AddComponent<SkierRig>();
             rig.skier = skier; rig.suit = suit; rig.dark = dark;
+            rig.modelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/models/RealisticSkier.fbx");
+            if (rig.modelPrefab == null)
+                Debug.LogWarning("Alpine Ski: Assets/models/RealisticSkier.fbx bulunamadı; yer tutucu model kullanılacak.");
 
             // 3) Partikül, sis, motion blur
             var atmosphere = root.AddComponent<SkiAtmosphere>();
@@ -74,17 +77,50 @@ namespace AlpineSki.EditorTools
             Mountain(root.transform, height, -1f, rock);
             Mountain(root.transform, height, 1f, rock);
 
-            // 5) Instancing ile ağaç ve kaya serpme
+            // 5) Instancing ile ağaç ve kaya serpme (FBX varsa gerçek modelleri kullan)
             var scatter = root.AddComponent<InstancedScatter>();
-            var pine = Save(Pine(), "Pine");
-            var boulder = Save(Boulder(), "Boulder");
+            var pinePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/models/Pine.fbx");
+            var boulderPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/models/Boulder.fbx");
+            var finishGatePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/models/FinishGate.fbx");
+            var rockObstaclePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/models/RockObstacle.fbx");
+
             var green = Lit("PineGreen", new Color(0.06f, 0.18f, 0.12f));
             var grey = Lit("RockGrey", new Color(0.22f, 0.23f, 0.26f));
+            var pineFallback = pinePrefab == null ? Save(Pine(), "Pine") : null;
+            var boulderFallback = boulderPrefab == null ? Save(Boulder(), "Boulder") : null;
+
             Random.InitState(7);
             for (int z = 0; z < 1300; z += 100)
             {
-                Scatter(scatter, pine, green, z, 90, 1.5f, 3.5f);
-                Scatter(scatter, boulder, grey, z, 8, 0.4f, 1.4f);
+                if (pinePrefab != null) ScatterPrefab(scatter, pinePrefab, z, 90, 0.8f, 1.5f);
+                else Scatter(scatter, pineFallback, green, z, 90, 1.5f, 3.5f);
+
+                if (boulderPrefab != null) ScatterPrefab(scatter, boulderPrefab, z, 8, 0.7f, 1.5f);
+                else Scatter(scatter, boulderFallback, grey, z, 8, 0.4f, 1.4f);
+            }
+
+            // 6) Bitiş takını FinishGate.fbx ile değiştir
+            var finishComp = Object.FindAnyObjectByType<FinishLine>();
+            if (finishComp != null && finishGatePrefab != null)
+            {
+                float fz = finishComp.transform.position.z;
+                foreach (var go in scene.GetRootGameObjects())
+                {
+                    if ((go.name == "Cube" || go.name == "FinishGate") && Mathf.Abs(go.transform.position.z - fz) <= 1f)
+                        Object.DestroyImmediate(go);
+                }
+                var gate = (GameObject)PrefabUtility.InstantiatePrefab(finishGatePrefab);
+                gate.name = "FinishGate";
+                gate.transform.position = new Vector3(0f, Ground(0f, fz), fz);
+                gate.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            }
+
+            // 7) LevelDirector'a RockObstacle.fbx referansını ata (varsa)
+            var director = Object.FindAnyObjectByType<LevelDirector>();
+            if (director != null && rockObstaclePrefab != null)
+            {
+                director.rockModelPrefab = rockObstaclePrefab;
+                EditorUtility.SetDirty(director);
             }
 
             var light = RenderSettings.sun != null ? RenderSettings.sun : GameObject.Find("Sun")?.GetComponent<Light>();
@@ -93,13 +129,44 @@ namespace AlpineSki.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            Debug.Log("Alpine Ski: görsel paket eklendi.");
+            Debug.Log("Alpine Ski: görsel paket ve 3D modeller eklendi.");
         }
 
         static float Ground(float x, float z)
         {
             var origin = new Vector3(x, 500f, Mathf.Clamp(z, 1f, 1299f));
-            return Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 2000f) ? hit.point.y : 0f;
+            foreach (var hit in Physics.RaycastAll(origin, Vector3.down, 2000f, ~0, QueryTriggerInteraction.Ignore))
+                if (hit.collider.GetComponent<SnowSurface>() != null) return hit.point.y;
+            return Physics.Raycast(origin, Vector3.down, out RaycastHit fallback, 2000f, ~0, QueryTriggerInteraction.Ignore) ? fallback.point.y : 0f;
+        }
+
+        static void ScatterPrefab(InstancedScatter target, GameObject prefab, int z0, int count, float min, float max)
+        {
+            var filters = prefab.GetComponentsInChildren<MeshFilter>(true);
+            if (filters.Length == 0) return;
+            var matrices = new Matrix4x4[count];
+            Bounds bounds = default;
+            for (int i = 0; i < count; i++)
+            {
+                float x = Random.Range(23f, 29.5f) * (Random.value < 0.5f ? -1f : 1f);
+                float z = z0 + Random.Range(0f, 100f);
+                var p = new Vector3(x, Ground(x, z) - 0.1f, z);
+                matrices[i] = Matrix4x4.TRS(p, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), Vector3.one * Random.Range(min, max));
+                if (i == 0) bounds = new Bounds(p, Vector3.one); else bounds.Encapsulate(p);
+            }
+            bounds.Expand(15f);
+            foreach (var mf in filters)
+            {
+                if (mf.sharedMesh == null) continue;
+                var mr = mf.GetComponent<MeshRenderer>();
+                var mat = mr != null ? mr.sharedMaterial : null;
+                if (mat == null) continue;
+                if (!mat.enableInstancing) mat = EnsureInstancedCopy(mat);
+                var childMatrices = new Matrix4x4[count];
+                var localM = Matrix4x4.TRS(mf.transform.localPosition, mf.transform.localRotation, mf.transform.localScale);
+                for (int i = 0; i < count; i++) childMatrices[i] = matrices[i] * localM;
+                target.batches.Add(new InstancedScatter.Batch { mesh = mf.sharedMesh, material = mat, matrices = childMatrices, bounds = bounds });
+            }
         }
 
         static void Scatter(InstancedScatter target, Mesh mesh, Material mat, int z0, int count, float min, float max)
@@ -224,6 +291,25 @@ namespace AlpineSki.EditorTools
             m.SetFloat("_Sparkle", sparkle);
             AssetDatabase.CreateAsset(m, Dir + "/" + name + ".mat");
             return m;
+        }
+
+        static Material EnsureInstancedCopy(Material source)
+        {
+            string safeName = string.Join("_", source.name.Split(Path.GetInvalidFileNameChars()));
+            string path = $"{Dir}/Instanced_{safeName}.mat";
+            var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (existing != null)
+            {
+                if (!existing.enableInstancing)
+                {
+                    existing.enableInstancing = true;
+                    EditorUtility.SetDirty(existing);
+                }
+                return existing;
+            }
+            var copy = new Material(source) { enableInstancing = true };
+            AssetDatabase.CreateAsset(copy, path);
+            return copy;
         }
 
         static Material Lit(string name, Color color)

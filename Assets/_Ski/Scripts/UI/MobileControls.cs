@@ -74,7 +74,7 @@ namespace AlpineSki
             ApplySafeArea(safe);
             bool playing = game.State == GameState.Playing || game.State == GameState.Countdown;
             playRoot.SetActive(playing);
-            tiltButton.SetActive(game.State == GameState.Menu);
+            tiltButton.SetActive(game.State == GameState.Menu && game.CanStartFromInput);
 
             float target = 0f;
             if (left.Held) target -= 1f;
@@ -135,9 +135,17 @@ namespace AlpineSki
             rt.sizeDelta = size;
             go.GetComponent<Image>().color = new Color(0.08f, 0.2f, 0.35f, 0.45f);
 
-            var text = Full(go.transform, "Label").gameObject.AddComponent<TextMeshProUGUI>();
+            var labelRect = Full(go.transform, "Label");
+            labelRect.offsetMin = new Vector2(10f, 4f);
+            labelRect.offsetMax = new Vector2(-10f, -4f);
+            var text = labelRect.gameObject.AddComponent<TextMeshProUGUI>();
             text.text = label;
             text.fontSize = 44;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 20f;
+            text.fontSizeMax = 44f;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Ellipsis;
             text.alignment = TextAlignmentOptions.Center;
             text.raycastTarget = false;
             return go;

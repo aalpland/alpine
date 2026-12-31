@@ -20,6 +20,7 @@ namespace AlpineSki
             set => PlayerPrefs.SetInt("unlocked", Mathf.Clamp(value, 1, MaxLevel));
         }
 
+        public GameObject rockModelPrefab;
         GameManager game;
         TextMeshProUGUI info, message;
         GameObject selector;
@@ -134,8 +135,8 @@ namespace AlpineSki
             float oldZ = finish.position.z;
             foreach (var go in game.gameObject.scene.GetRootGameObjects())
             {
-                Transform o = go.transform; // kapı direkleri ve tabela
-                if (go.name != "Cube" || Mathf.Abs(o.position.z - oldZ) > 1f) continue;
+                Transform o = go.transform; // kapı direkleri, tabela veya FinishGate modeli
+                if ((go.name != "Cube" && go.name != "FinishGate") || Mathf.Abs(o.position.z - oldZ) > 1f) continue;
                 Vector3 p = o.position;
                 p.y += Ground(p.x, finishZ) - Ground(p.x, oldZ);
                 p.z = finishZ;
@@ -147,10 +148,15 @@ namespace AlpineSki
         void SpawnRocks(int level, float t, System.Random random)
         {
             if (level < 4) return; // ilk üç seviye alışma
-            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            var material = new Material(shader);
-            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", new Color(0.2f, 0.2f, 0.23f));
-            else material.color = new Color(0.2f, 0.2f, 0.23f);
+            var rockModel = rockModelPrefab != null ? rockModelPrefab : Resources.Load<GameObject>("RockObstacle");
+            Material material = null;
+            if (rockModel == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                material = new Material(shader);
+                if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", new Color(0.2f, 0.2f, 0.23f));
+                else material.color = new Color(0.2f, 0.2f, 0.23f);
+            }
 
             float spacing = Mathf.Lerp(45f, 9f, t);
             float gap = Mathf.Lerp(11f, 5f, t); // her zaman açık kalan geçit genişliği
@@ -168,13 +174,30 @@ namespace AlpineSki
                     float size = 1f + (float)random.NextDouble() * (0.6f + t);
                     float rz = z + (float)random.NextDouble() * 4f;
 
-                    var rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                    rock.name = "Rock";
-                    rock.transform.position = new Vector3(x, Ground(x, rz) + size * 0.15f, rz);
-                    rock.transform.localScale = new Vector3(size * 1.2f, size * 0.8f, size);
-                    rock.transform.rotation = Quaternion.Euler(0f, random.Next(360), random.Next(-15, 15));
-                    rock.GetComponent<Renderer>().sharedMaterial = material;
-                    rock.GetComponent<SphereCollider>().isTrigger = true;
+                    GameObject rock;
+                    if (rockModel != null)
+                    {
+                        rock = Instantiate(rockModel);
+                        rock.name = "Rock";
+                        rock.transform.position = new Vector3(x, Ground(x, rz) - 0.05f, rz);
+                        rock.transform.localScale = Vector3.one * (size * 0.85f);
+                        rock.transform.rotation = Quaternion.Euler(0f, random.Next(360), 0f);
+                        var col = rock.GetComponent<SphereCollider>();
+                        if (col == null) col = rock.AddComponent<SphereCollider>();
+                        col.center = new Vector3(0f, 0.55f, 0f);
+                        col.radius = 0.65f;
+                        col.isTrigger = true;
+                    }
+                    else
+                    {
+                        rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                        rock.name = "Rock";
+                        rock.transform.position = new Vector3(x, Ground(x, rz) + size * 0.15f, rz);
+                        rock.transform.localScale = new Vector3(size * 1.2f, size * 0.8f, size);
+                        rock.transform.rotation = Quaternion.Euler(0f, random.Next(360), random.Next(-15, 15));
+                        rock.GetComponent<Renderer>().sharedMaterial = material;
+                        rock.GetComponent<SphereCollider>().isTrigger = true;
+                    }
                     rock.AddComponent<RockObstacle>();
                 }
             }
