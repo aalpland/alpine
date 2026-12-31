@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b8a01b9a54edfc4fbe40ea3bd34c73a, type: 3}
+  m_Name: Surface_Packed
+  m_EditorClassIdentifier: Assembly-CSharp::AlpineSki.SurfaceProfile
+  type: 0
+  friction: 0.05
+  edgeGrip: 1.3
+  turnResponse: 1
+  plowDrag: 0
+  skidResistance: 0.6
+  brakeFriction: 0.75
+  sprayMultiplier: 1
+  cameraRoughness: 1
