@@ -670,13 +670,6 @@ button {
   margin-left: 0.12em;
   margin-top: 0.02em;
 }
-.lang-sponsor {
-  max-width: 24rem;
-  font-size: 0.72rem;
-  line-height: 1.65;
-  color: rgba(226, 238, 248, 0.55);
-  margin: 0.25rem 0 0;
-}
 .lang-panel {
   width: 100%;
   max-width: 40rem;
@@ -2224,13 +2217,6 @@ button {
   opacity: 0.45;
   font-weight: 500;
   margin-inline: 0.3rem;
-}
-.footer-sponsor {
-  margin: 0.45rem 0 0;
-  max-width: 30rem;
-  font-size: 0.72rem;
-  line-height: 1.65;
-  color: rgba(226, 238, 248, 0.55);
 }
 .footer-top-link {
   display: inline-flex;

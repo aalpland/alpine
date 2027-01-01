@@ -38,8 +38,6 @@ type BuildInfo = { state: BuildState; size: number | null };
 
 const HERO_SRC = "/media/hero.jpg";
 const LOGO_SRC = "/media/logo.png";
-const SPONSOR_LINE =
-  "Sponsored by Tahaland, Developed by developers from Alpland and Tahaland";
 
 const CONTROLS_BY_LANG: Record<Lang, Record<ControlMode, { key: string; desc: string }[]>> = {
   tr: {
@@ -697,7 +695,6 @@ export default function App() {
                 <span className="display">Alpine</span>
                 <span className="serif">Descent</span>
               </p>
-              <p className="lang-sponsor">{SPONSOR_LINE}</p>
             </div>
 
             <div className="lang-panel">
@@ -1479,7 +1476,6 @@ export default function App() {
                     Alpine Descent
                   </span>
                 </p>
-                <p className="footer-sponsor">{SPONSOR_LINE}</p>
               </div>
             </div>
             <a href="#top" className="footer-top-link mono">
