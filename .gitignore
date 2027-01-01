@@ -40,6 +40,8 @@ crashlytics-build.properties
 *.aab
 *.unitypackage
 *.app
+*.keystore
+*.jks
 
 # Web / Node (site/)
 site/node_modules/

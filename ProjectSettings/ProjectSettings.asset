@@ -185,9 +185,9 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.UnityTechnologies.URPBlank
-    Standalone: com.Unity-Technologies.URP-Blank
-    iPhone: com.Unity-Technologies.URP-Blank
+    Android: com.tahadev.alpinedescent
+    Standalone: com.tahadev.alpinedescent
+    iPhone: com.tahadev.alpinedescent
   buildNumber:
     Standalone: 0
     VisionOS: 0
